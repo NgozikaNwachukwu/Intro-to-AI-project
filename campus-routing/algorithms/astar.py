@@ -5,7 +5,7 @@ import time
 import tracemalloc
 
 
-def heuristic(node, goal, coordinates):
+def heuristic(node, goal, coordinates, scale=15):
     """
     Estimate straight-line distance to the destination.
     Each coordinate unit represents 15 metres.
@@ -15,8 +15,29 @@ def heuristic(node, goal, coordinates):
 
     distance = math.sqrt((x2 - x1)**2 + (y2 - y1)**2)
 
-    return distance * 15
+    return distance * scale
 
+
+def calculate_safe_scale(graph, coordinates):
+    scale = 15.0
+
+    for node, edges in graph.items():
+        for edge in edges:
+            neighbor = edge["to"]
+            cost = edge["cost"]
+
+            if not math.isfinite(cost) or cost < 0:
+                raise ValueError("Invalid edge cost.")
+
+            x1, y1 = coordinates[node]
+            x2, y2 = coordinates[neighbor]
+
+            distance = math.hypot(x2 - x1, y2 - y1)
+
+            if distance > 0:
+                scale = min(scale, cost / distance)
+
+    return scale
 
 def astar(graph, start, goal, coordinates,
           avoid_stairs=False, indoor_only=False):
@@ -31,8 +52,14 @@ def astar(graph, start, goal, coordinates,
     tracemalloc.start()
     start_time = time.perf_counter()
 
+    try:
+        scale = calculate_safe_scale(graph, coordinates)
+    except Exception:
+        tracemalloc.stop()
+        raise
+
     # Priority queue: (f_cost, g_cost, node)
-    frontier = [(heuristic(start, goal, coordinates), 0, start)]
+    frontier = [(heuristic(start, goal, coordinates, scale), 0, start)]
 
     # Best known cost to reach each node
     best_cost = {start: 0}
@@ -98,7 +125,7 @@ def astar(graph, start, goal, coordinates,
 
                 # A* formula: f(n) = g(n) + h(n)
                 estimated_total = new_cost + heuristic(
-                    neighbor, goal, coordinates
+                    neighbor, goal, coordinates, scale
                 )
 
                 # Add neighbor to priority queue
@@ -158,3 +185,4 @@ if __name__ == "__main__":
     print("Total Distance:", result["solution_cost"], "metres")
     print("Nodes Explored:", result["nodes_explored"])
     print("Execution Time:", result["execution_time"])
+
