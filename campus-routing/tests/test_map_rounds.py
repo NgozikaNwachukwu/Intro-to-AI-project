@@ -42,6 +42,11 @@ class TestMapRounds(unittest.TestCase):
         for map_dict in maps:
             self.assertEqual(validate_map(map_dict), [])
 
+    def test_largest_round_map_validates(self):
+        map_dict = generate_round_map("balanced_campus", 6400, 1, 42)
+        self.assertEqual(validate_map(map_dict), [])
+        self.assertEqual(map_dict["meta"]["n"], 6400)
+
     def test_recipe_attributes_are_stable_across_sizes(self):
         recipe = round_recipe(2, 42)["balanced_campus"]
         for size in (50, 100, 200, 400):

@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from graphs.map_presets import PRESETS
 
 
-DEFAULT_SIZES = (50, 100, 200, 400, 800, 1600, 3200)
+DEFAULT_SIZES = (50, 100, 200, 400, 800, 1600, 3200, 6400)
 DEFAULT_ALGORITHMS = ("ucs", "greedy", "astar")
 
 

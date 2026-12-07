@@ -11,5 +11,6 @@ Round 1, seed 42, Balanced Campus recipe:
 | 800 | 3.017 | 3.018 | 62.0 | 17.0 | 13.0 | 8.0 | 55.6 |
 | 1600 | 3.017 | 3.018 | 62.0 | 17.0 | 13.0 | 8.0 | 55.6 |
 | 3200 | 3.017 | 3.017 | 62.0 | 17.0 | 13.0 | 8.0 | 55.6 |
+| 6400 | 3.017 | 3.017 | 62.0 | 17.0 | 13.0 | 8.0 | 55.6 |
 
 Actual edge shares and indoor share stay within the round calibration tolerances across the configured size range.
