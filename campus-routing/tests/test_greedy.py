@@ -565,5 +565,162 @@ class TestGreedyBehaviour(unittest.TestCase):
         self.assertTrue(shared_keys.issubset(results[0]))
 
 
+class TestGreedyOnExperimentMaps(unittest.TestCase):
+    """
+    Greedy on the same round maps the experiment engine generates, called
+    through the same adapters, so the checks cover the real experiment inputs.
+    """
+
+    FILTERS = [
+        {"avoid_stairs": False, "indoor_only": False},
+        {"avoid_stairs": True, "indoor_only": False},
+        {"avoid_stairs": False, "indoor_only": True},
+        {"avoid_stairs": True, "indoor_only": True},
+    ]
+
+    def test_all_presets_and_filters_against_ucs_and_astar(self):
+        from experiments.adapters import ALGORITHMS
+        from graphs.map_presets import PRESETS
+        from graphs.map_rounds import generate_round_map
+
+        for preset in PRESETS:
+            for n in (50, 100):
+                for round_index in (1, 2, 3):
+                    map_dict = generate_round_map(preset, n, round_index, 42)
+                    test_graph = map_dict["graph"]
+                    test_coordinates = map_dict["coordinates"]
+                    start = map_dict["meta"]["start"]
+                    goal = map_dict["meta"]["goal"]
+
+                    # The straight-line heuristic (15 m per unit) never
+                    # exceeds an edge's cost on generated maps
+                    for node, edges in test_graph.items():
+                        for edge in edges:
+                            self.assertLessEqual(
+                                heuristic(node, edge["to"], test_coordinates),
+                                edge["cost"] + 1e-6
+                            )
+
+                    for options in self.FILTERS:
+                        with self.subTest(preset=preset, n=n,
+                                          round=round_index, **options):
+                            results = {
+                                name: run(map_dict, start, goal, **options)
+                                for name, run in ALGORITHMS.items()
+                            }
+                            greedy = results["greedy"]
+                            optimal = results["ucs"]
+
+                            # Same instance and filters: all agree on
+                            # whether a route exists
+                            self.assertEqual(greedy["solution_found"],
+                                             optimal["solution_found"])
+                            self.assertEqual(results["astar"]["solution_found"],
+                                             optimal["solution_found"])
+
+                            if not greedy["solution_found"]:
+                                self.assertEqual(greedy["path"], [])
+                                self.assertIsNone(greedy["solution_cost"])
+                                continue
+
+                            path = greedy["path"]
+                            self.assertEqual((path[0], path[-1]), (start, goal))
+                            self.assertEqual(len(path), len(set(path)))
+
+                            # Every step obeys the filters, and the reported
+                            # cost matches the graph's edge weights
+                            recomputed = route_cost(test_graph, path, **options)
+                            self.assertIsNotNone(recomputed)
+                            self.assertAlmostEqual(greedy["solution_cost"],
+                                                   recomputed, places=6)
+
+                            # Valid but never cheaper than the optimum
+                            self.assertGreaterEqual(
+                                greedy["solution_cost"],
+                                optimal["solution_cost"] - 1e-9
+                            )
+                            self.assertAlmostEqual(
+                                results["astar"]["solution_cost"],
+                                optimal["solution_cost"], places=6
+                            )
+
+    def test_reachable_indoor_and_combined_routes(self):
+        """
+        The generator's fixed start/goal sit at opposite corners and are
+        never in the same indoor building, so indoor-only experiment cases
+        have no route. Pick endpoints inside one indoor building instead to
+        check that reachable indoor-only and indoor + stairs-free routes work.
+        """
+        from experiments.adapters import ALGORITHMS
+        from graphs.map_rounds import generate_round_map
+
+        def largest_component(test_graph, options):
+            seen, best = set(), set()
+            for source in test_graph:
+                if source in seen:
+                    continue
+                component, stack = {source}, [source]
+                seen.add(source)
+                while stack:
+                    node = stack.pop()
+                    for edge in test_graph[node]:
+                        if (edge_allowed(edge, **options)
+                                and edge["to"] not in seen):
+                            seen.add(edge["to"])
+                            component.add(edge["to"])
+                            stack.append(edge["to"])
+                if len(component) > len(best):
+                    best = component
+            return best
+
+        checked = {"indoor_only": 0, "combined": 0}
+        for preset in ("stair_heavy", "balanced_campus", "sparse_corridors"):
+            map_dict = generate_round_map(preset, 400, 1, 42)
+            test_graph = map_dict["graph"]
+            test_coordinates = map_dict["coordinates"]
+
+            for label, options in (
+                ("indoor_only", {"avoid_stairs": False, "indoor_only": True}),
+                ("combined", {"avoid_stairs": True, "indoor_only": True}),
+            ):
+                component = sorted(largest_component(test_graph, options))
+                if len(component) < 10:
+                    continue
+                # Farthest pair (by coordinates) inside the same building
+                start, goal = max(
+                    ((a, b) for a in component for b in component if a < b),
+                    key=lambda pair: heuristic(pair[0], pair[1],
+                                               test_coordinates)
+                )
+                with self.subTest(preset=preset, mode=label):
+                    results = {
+                        name: run(map_dict, start, goal, **options)
+                        for name, run in ALGORITHMS.items()
+                    }
+                    for result in results.values():
+                        self.assertTrue(result["solution_found"])
+
+                    path = results["greedy"]["path"]
+                    self.assertEqual((path[0], path[-1]), (start, goal))
+                    self.assertGreater(len(path), 2)
+                    # Every step is indoor (and stair-free when combined)
+                    recomputed = route_cost(test_graph, path, **options)
+                    self.assertIsNotNone(recomputed)
+                    self.assertAlmostEqual(results["greedy"]["solution_cost"],
+                                           recomputed, places=6)
+                    self.assertGreaterEqual(
+                        results["greedy"]["solution_cost"],
+                        results["ucs"]["solution_cost"] - 1e-9
+                    )
+                    self.assertAlmostEqual(results["astar"]["solution_cost"],
+                                           results["ucs"]["solution_cost"],
+                                           places=6)
+                    checked[label] += 1
+
+        # At least one reachable scenario of each kind was exercised
+        self.assertGreaterEqual(checked["indoor_only"], 1)
+        self.assertGreaterEqual(checked["combined"], 1)
+
+
 if __name__ == "__main__":
     unittest.main()
