@@ -1,2 +1,6 @@
 __pycache__/
 *.pyc
+
+# Local virtual environment and preliminary (non-official) experiment outputs
+.venv/
+campus-routing/results_local/

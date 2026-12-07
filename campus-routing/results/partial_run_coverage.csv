@@ -1,0 +1,4 @@
+experiment,round,algorithm,preset,map_size_n,seed,repeat_count,configured_repeats,status
+2,4,ucs,stair_heavy,800,42,308,600,partial
+2,4,greedy,stair_heavy,800,42,308,600,partial
+2,4,astar,stair_heavy,800,42,308,600,partial
