@@ -5,7 +5,7 @@ from functools import lru_cache
 import traceback
 from datetime import datetime, timezone
 
-from graphs.map_generator import generate_map
+from graphs.map_rounds import generate_round_map
 from experiments.adapters import ALGORITHMS
 from experiments.results_io import (
     append_raw_row,
@@ -16,8 +16,8 @@ from experiments.results_io import (
 
 
 @lru_cache(maxsize=256)
-def cached_map(preset, size, seed):
-    return generate_map(preset, size, seed)
+def cached_map(preset, size, seed, round_index=1):
+    return generate_round_map(preset, size, round_index, seed)
 
 
 def _now_utc():
@@ -59,6 +59,7 @@ def run_case(
     stats = meta["stats"]
     start, goal = meta["start"], meta["goal"]
     seed = meta["base_seed"] if seed is None else seed
+    round_index = meta.get("round", 1)
     pending = repeat_numbers_by_algorithm or {
         name: tuple(range(1, repeats + 1)) for name in algorithm_names
     }
@@ -86,16 +87,19 @@ def run_case(
                 avoid_stairs, indoor_only,
             )
             case_id = build_case_id(
-                experiment, name, meta["preset"], meta["n"], seed,
+                experiment, name, meta["preset"], meta["n"], seed, round_index,
             )
             row = {
                 "run_id": build_run_id(case_id, repeat),
                 "experiment": experiment,
+                "round": round_index,
                 "algorithm": name,
                 "preset": meta["preset"],
                 "preset_id": meta["preset_id"],
                 "map_size_n": meta["n"],
                 "seed": seed,
+                "layout_seed": meta.get("layout_seed", ""),
+                "start_goal_distance_m": meta.get("start_goal_distance_m", ""),
                 "repeat": repeat,
                 "start": start,
                 "goal": goal,
@@ -112,6 +116,11 @@ def run_case(
                 "avg_degree": stats["avg_degree"],
                 "mean_ratio": stats["mean_ratio"],
                 "cv": stats["cv"],
+                "stairs_pct": stats["type_pct"].get("stairs", 0),
+                "ramps_pct": stats["type_pct"].get("ramp", 0),
+                "elevator_pct": stats["type_pct"].get("elevator", 0),
+                "flat_pct": stats["type_pct"].get("flat", 0),
+                "indoor_pct": stats["indoor_pct"],
                 "timestamp_utc": _now_utc(),
             }
             if on_row is not None:
@@ -148,11 +157,11 @@ def run_experiment(config, out_dir, force=False):
     for preset in config.presets:
         for size in config.sizes:
             for seed in config.seeds:
-                map_dict = cached_map(preset, size, seed)
+                map_dict = cached_map(preset, size, seed, config.round_index)
                 missing = {}
                 for algorithm in config.algorithms:
                     case_id = build_case_id(
-                        config.experiment, algorithm, preset, size, seed,
+                        config.experiment, algorithm, preset, size, seed, config.round_index,
                     )
                     missing[algorithm] = tuple(
                         repeat for repeat in range(1, config.repeats + 1)

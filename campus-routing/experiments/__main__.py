@@ -51,26 +51,26 @@ def _expected_cases(configs):
                 for size in config.sizes:
                     for seed in config.seeds:
                         expected.add(build_case_id(
-                            config.experiment, algorithm, preset, size, seed,
+                            config.experiment, algorithm, preset, size, seed, config.round_index,
                         ))
     return expected
 
 
-def _status(out_dir):
+def _status(out_dir, round_count=1):
     rows = read_raw_rows(Path(out_dir) / "raw_runs.csv")
     present = {
         build_case_id(
             int(row["experiment"]), row["algorithm"], row["preset"],
-            int(row["map_size_n"]), int(row["seed"]),
+            int(row["map_size_n"]), int(row["seed"]), int(row.get("round", 1)),
         )
         for row in rows
     }
-    configs = build_configs(experiment="all")
+    configs = build_configs(experiment="all", rounds=round_count)
     print(f"Raw runs: {len(rows)}")
     for config in configs:
         for algorithm in config.algorithms:
             expected = {
-                build_case_id(config.experiment, algorithm, preset, size, seed)
+                build_case_id(config.experiment, algorithm, preset, size, seed, config.round_index)
                 for preset in config.presets
                 for size in config.sizes
                 for seed in config.seeds
@@ -88,6 +88,11 @@ def _status(out_dir):
 
 def _run(args):
     out_dir = Path(args.out)
+    selected_round = getattr(args, "round", None)
+    if getattr(args, "next_round", False):
+        existing_rows = read_raw_rows(out_dir / "raw_runs.csv")
+        highest = max((int(row.get("round", 1)) for row in existing_rows), default=0)
+        selected_round = highest + 1
     configs = build_configs(
         experiment=args.experiment,
         sizes=args.sizes,
@@ -95,6 +100,8 @@ def _run(args):
         presets=args.presets,
         repeats=args.repeats,
         quick=args.quick,
+        rounds=getattr(args, "rounds", None),
+        round_index=selected_round,
     )
     if args.force:
         remove_cases(out_dir / "raw_runs.csv", _expected_cases(configs))
@@ -115,7 +122,7 @@ def _run(args):
     raw_rows = read_raw_rows(out_dir / "raw_runs.csv")
     checks = check_rows(raw_rows)
     manifest = {
-        "schema_version": 1,
+        "schema_version": 2,
         "started_at_utc": started,
         "ended_at_utc": _utc_now(),
         "git_commit": _git_commit(),
@@ -156,6 +163,9 @@ def build_parser():
     run_parser.add_argument("--out", default="results")
     run_parser.add_argument("--force", action="store_true")
     run_parser.add_argument("--quick", action="store_true")
+    run_parser.add_argument("--rounds", type=int, default=1)
+    run_parser.add_argument("--round", dest="round", type=int)
+    run_parser.add_argument("--next-round", action="store_true")
     run_parser.set_defaults(handler=_run)
 
     export_parser = commands.add_parser("export", help="rebuild summary and rubric tables from raw data")
@@ -164,7 +174,8 @@ def build_parser():
 
     status_parser = commands.add_parser("status", help="report completed and missing default cases")
     status_parser.add_argument("--out", default="results")
-    status_parser.set_defaults(handler=lambda args: _status(args.out))
+    status_parser.add_argument("--rounds", type=int, default=1)
+    status_parser.set_defaults(handler=lambda args: _status(args.out, getattr(args, "rounds", 1)))
     return parser
 
 

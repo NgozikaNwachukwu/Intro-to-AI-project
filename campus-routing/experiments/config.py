@@ -20,6 +20,7 @@ class ExperimentConfig:
     warmup: int = 1
     avoid_stairs: bool = False
     indoor_only: bool = False
+    round_index: int = 1
 
     def __post_init__(self):
         if self.experiment not in (1, 2):
@@ -28,6 +29,10 @@ class ExperimentConfig:
             raise ValueError("presets must contain known preset keys")
         if not self.sizes or any(not isinstance(size, int) or size < 20 for size in self.sizes):
             raise ValueError("sizes must contain integers of at least 20")
+        if any(right <= left for left, right in zip(self.sizes, self.sizes[1:])):
+            raise ValueError("sizes must be strictly increasing")
+        if not isinstance(self.round_index, int) or isinstance(self.round_index, bool) or self.round_index < 1:
+            raise ValueError("round_index must be a positive integer")
         if not self.seeds or any(not isinstance(seed, int) for seed in self.seeds):
             raise ValueError("seeds must contain integers")
         if self.repeats < 1 or self.warmup < 0:
@@ -54,9 +59,11 @@ def build_configs(
     presets=None,
     repeats=None,
     quick=False,
+    rounds=None,
+    round_index=None,
 ):
     if quick:
-        return (
+        quick_configs = (
             ExperimentConfig(
                 experiment=1,
                 presets=("balanced_campus",),
@@ -74,6 +81,38 @@ def build_configs(
                 warmup=1,
             ),
         )
+        if round_index is not None:
+            return tuple(
+                ExperimentConfig(
+                    experiment=config.experiment,
+                    presets=config.presets,
+                    sizes=config.sizes,
+                    seeds=config.seeds,
+                    algorithms=config.algorithms,
+                    repeats=config.repeats,
+                    warmup=config.warmup,
+                    avoid_stairs=config.avoid_stairs,
+                    indoor_only=config.indoor_only,
+                    round_index=round_index,
+                )
+                for config in quick_configs
+            )
+        return tuple(
+            ExperimentConfig(
+                experiment=config.experiment,
+                presets=config.presets,
+                sizes=config.sizes,
+                seeds=config.seeds,
+                algorithms=config.algorithms,
+                repeats=config.repeats,
+                warmup=config.warmup,
+                avoid_stairs=config.avoid_stairs,
+                indoor_only=config.indoor_only,
+                round_index=selected_round,
+            )
+            for selected_round in range(1, (rounds or 1) + 1)
+            for config in quick_configs
+        )
 
     configs = {"1": EXPERIMENT_1, "2": EXPERIMENT_2}
     selected = tuple(configs.values()) if experiment == "all" else (configs[str(experiment)],)
@@ -82,7 +121,9 @@ def build_configs(
         selected_presets = tuple(presets) if presets else config.presets
         if config.experiment == 1 and not presets:
             selected_presets = config.presets
-        output.append(
+        selected_rounds = ((round_index,) if round_index is not None else tuple(range(1, (rounds or 1) + 1)))
+        for selected_round in selected_rounds:
+            output.append(
             ExperimentConfig(
                 experiment=config.experiment,
                 presets=selected_presets,
@@ -93,6 +134,7 @@ def build_configs(
                 warmup=config.warmup,
                 avoid_stairs=config.avoid_stairs,
                 indoor_only=config.indoor_only,
+                round_index=selected_round,
             )
-        )
+            )
     return tuple(output)

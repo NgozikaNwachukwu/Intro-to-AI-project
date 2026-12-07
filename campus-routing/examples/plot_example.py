@@ -8,7 +8,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 data = pd.read_csv(ROOT / "results" / "summary.csv")
-data = data[(data["experiment"] == 1) & (data["preset"] == "balanced_campus")]
+data = data[(data["experiment"] == 1) & (data["preset"] == "balanced_campus") & (data["round"] == 1)]
 
 figure, axis = plt.subplots()
 for algorithm in ("ucs", "greedy", "astar"):
