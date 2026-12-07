@@ -16,7 +16,7 @@ class ExperimentConfig:
     sizes: tuple = DEFAULT_SIZES
     seeds: tuple = (42,)
     algorithms: tuple = DEFAULT_ALGORITHMS
-    repeats: int = 15
+    repeats: int = 600
     warmup: int = 1
     avoid_stairs: bool = False
     indoor_only: bool = False
