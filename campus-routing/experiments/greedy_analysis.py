@@ -1,16 +1,4 @@
-"""Greedy Best-First Search analysis of experiment results (read-only).
-
-Reads raw_runs.csv produced by `python -m experiments run` and compares
-Greedy with UCS and A* on matched cases (same experiment, round, preset,
-size, seed and accessibility filters). Never writes to the results folder.
-
-Usage, from campus-routing/:
-    python -m experiments.greedy_analysis --results results --out results_local/greedy_analysis
-
-Only analyse one machine's results per call: timings and memory from
-different computers are not comparable. The run manifest's OS and Python
-version are printed so the source is clear.
-"""
+"""Compare Greedy with UCS and A* using raw_runs.csv (read-only)."""
 
 import argparse
 import csv
@@ -24,7 +12,6 @@ from experiments.results_io import read_raw_rows
 ALGORITHMS = ("ucs", "greedy", "astar")
 CASE_KEYS = ("experiment", "round", "preset", "map_size_n", "seed",
              "avoid_stairs", "indoor_only")
-# Must be identical across the three algorithms within one case
 INSTANCE_KEYS = ("start", "goal", "layout_seed", "n_edges",
                  "avoid_stairs", "indoor_only")
 

@@ -42,7 +42,6 @@ def greedy_best_first(graph, start, goal, coordinates,
         max_frontier_size = 1
 
         while frontier:
-            # Pick the node that looks closest to the goal
             _, _, current = heapq.heappop(frontier)
 
             if current in visited:
@@ -65,7 +64,6 @@ def greedy_best_first(graph, start, goal, coordinates,
                         "Greedy search requires non-negative edge costs."
                     )
 
-                # Accessibility restrictions (same rules as UCS and A*)
                 if avoid_stairs and edge_type == "stairs":
                     continue
 
@@ -74,10 +72,7 @@ def greedy_best_first(graph, start, goal, coordinates,
 
                 new_cost = path_cost[current] + edge_cost
 
-                # h(n) is fixed, so a reached node is never re-opened.
-                # The one exception: a parallel edge from this same node
-                # (e.g. stairs and elevator between two buildings), where
-                # we report the cheaper permitted edge. Priority is unchanged.
+                # Parallel edges (e.g. stairs and elevator): keep the cheaper cost
                 if neighbor in parent:
                     if (parent[neighbor] == current
                             and new_cost < path_cost[neighbor]):
@@ -112,7 +107,6 @@ def greedy_best_first(graph, start, goal, coordinates,
         execution_time = time.perf_counter() - start_time
         _, peak_memory = tracemalloc.get_traced_memory()
     finally:
-        # Always stop tracing, even if the search raised an error
         tracemalloc.stop()
 
     return {
@@ -123,7 +117,6 @@ def greedy_best_first(graph, start, goal, coordinates,
         "max_frontier_size": max_frontier_size,
         "execution_time": execution_time,
         "max_memory": peak_memory,
-        # Extra key (not in UCS/A*): nodes in the order they were expanded
         "expansion_order": expansion_order
     }
 

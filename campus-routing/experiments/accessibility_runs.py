@@ -1,20 +1,4 @@
-"""Preliminary accessibility-filter runs through the shared experiment engine.
-
-The official experiments run without accessibility filters, and the
-`experiments run` CLI has no flag for them. This module reuses the same
-configs, runner, export and checks with avoid_stairs / indoor_only set,
-writing to a separate folder so official results are never touched.
-
-Usage, from campus-routing/:
-    python -m experiments.accessibility_runs run --mode stairs_free
-    python -m experiments.accessibility_runs run --mode unconstrained
-    python -m experiments.accessibility_runs run --mode indoor_only
-    python -m experiments.accessibility_runs diagnose
-
-Each mode gets its own folder (results_local/prelim_<mode>) because case IDs
-do not include the filters. Results are PRELIMINARY: one round, one machine.
-`diagnose` explains why indoor-only cases have no route on generated maps.
-"""
+"""Run the experiments with accessibility filters into results_local/."""
 
 import argparse
 from dataclasses import asdict, replace
@@ -97,7 +81,7 @@ def _components(graph, allowed):
 
 
 def diagnose(round_index=1, base_seed=42):
-    """Report indoor connectivity of the experiment maps and their start/goal."""
+    """Report indoor connectivity and start/goal placement of each map."""
     from graphs.map_presets import PRESETS
     from graphs.map_rounds import generate_round_map
 

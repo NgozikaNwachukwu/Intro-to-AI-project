@@ -256,7 +256,6 @@ class TestGreedyBehaviour(unittest.TestCase):
             "G": []
         }
 
-    # Test 1: simple valid path
     def test_simple_chain(self):
         test_graph = {
             "A": [{"to": "B", "cost": 10, "type": "flat"}],
@@ -272,7 +271,6 @@ class TestGreedyBehaviour(unittest.TestCase):
         self.assertEqual(result["solution_cost"], 30)
         self.assertEqual(result["nodes_explored"], 3)
 
-    # Test 2: expansion follows the lowest h(n)
     def test_sample_graph_expansion_order(self):
         # h: S=150, L=R=134.2, B=75, then E=SC=75 (FIFO picks E), G=0
         result = greedy_best_first(graph, "S", "G", coordinates)
@@ -306,7 +304,6 @@ class TestGreedyBehaviour(unittest.TestCase):
         self.assertEqual(cheap["path"], costly["path"])
         self.assertEqual(costly["solution_cost"], 40000)
 
-    # Test 3: Greedy can return a more expensive route than UCS
     def test_more_expensive_than_ucs(self):
         test_graph = self.dead_end_graph()
 
@@ -319,7 +316,6 @@ class TestGreedyBehaviour(unittest.TestCase):
         self.assertEqual(optimal["solution_cost"], 2)
         self.assertGreater(greedy["solution_cost"], optimal["solution_cost"])
 
-    # Test 4: accessibility restrictions
     def test_stairs_shortcut_avoided(self):
         test_graph = {
             "A": [
@@ -371,7 +367,6 @@ class TestGreedyBehaviour(unittest.TestCase):
             ucs(test_graph, "A", "B", avoid_stairs=True)["solution_cost"]
         )
 
-    # Test 5: no possible route
     def test_indoor_only_on_graph_without_indoor_edges(self):
         # The sample graph has no "environment" data, so no edge counts
         # as indoor (same rule as UCS and A*).
@@ -400,7 +395,6 @@ class TestGreedyBehaviour(unittest.TestCase):
         self.assertFalse(result["solution_found"])
         self.assertEqual(result["nodes_explored"], 2)
 
-    # Test 6: start equals destination
     def test_start_equals_goal_expands_once(self):
         result = greedy_best_first(graph, "B", "B", coordinates)
 
@@ -408,7 +402,6 @@ class TestGreedyBehaviour(unittest.TestCase):
         self.assertEqual(result["solution_cost"], 0)
         self.assertEqual(result["nodes_explored"], 1)
 
-    # Test 7: cycles
     def test_cycle_terminates(self):
         test_graph = {
             "A": [{"to": "B", "cost": 1, "type": "flat"}],
@@ -426,7 +419,6 @@ class TestGreedyBehaviour(unittest.TestCase):
         self.assertFalse(result["solution_found"])
         self.assertEqual(result["nodes_explored"], 3)
 
-    # Test 8: different generated map sizes, densities and settings
     def test_generated_maps_against_ucs(self):
         settings = [
             {},
@@ -453,11 +445,9 @@ class TestGreedyBehaviour(unittest.TestCase):
                         )
                         optimal = ucs(test_graph, start, goal, **options)
 
-                        # Greedy graph search is complete on finite maps
                         self.assertEqual(greedy["solution_found"],
                                          optimal["solution_found"])
 
-                        # Never expands a node twice
                         order = greedy["expansion_order"]
                         self.assertEqual(len(order), len(set(order)))
                         self.assertEqual(greedy["nodes_explored"], len(order))
@@ -474,8 +464,6 @@ class TestGreedyBehaviour(unittest.TestCase):
                         self.assertEqual(path[-1], goal)
                         self.assertEqual(len(path), len(set(path)))
 
-                        # Every step is a permitted edge and the cost
-                        # matches the graph's weights
                         recomputed = route_cost(test_graph, path, **options)
                         self.assertIsNotNone(recomputed)
                         self.assertAlmostEqual(
@@ -497,7 +485,6 @@ class TestGreedyBehaviour(unittest.TestCase):
         self.assertEqual(a["path"], b["path"])
         self.assertEqual(a["expansion_order"], b["expansion_order"])
 
-    # Test 9: different start and goal selections
     def test_heuristic_depends_on_goal(self):
         # 1 coordinate unit = 15 metres
         self.assertEqual(heuristic("S", "G", coordinates), 150)
@@ -519,7 +506,6 @@ class TestGreedyBehaviour(unittest.TestCase):
         self.assertEqual(from_library["path"], ["L", "E", "G"])
         self.assertEqual(from_library["solution_cost"], 220)
 
-    # Directed edges and invalid input
     def test_directed_edges(self):
         test_graph = {
             "A": [{"to": "B", "cost": 1, "type": "flat"}],
@@ -550,7 +536,6 @@ class TestGreedyBehaviour(unittest.TestCase):
 
         self.assertFalse(tracemalloc.is_tracing())
 
-    # Experiment compatibility: same graph instance, same result keys
     def test_same_result_format_as_ucs_and_astar(self):
         test_graph, test_coordinates = generate_grid_campus(12, seed=3)
 
@@ -566,10 +551,7 @@ class TestGreedyBehaviour(unittest.TestCase):
 
 
 class TestGreedyOnExperimentMaps(unittest.TestCase):
-    """
-    Greedy on the same round maps the experiment engine generates, called
-    through the same adapters, so the checks cover the real experiment inputs.
-    """
+    """Greedy on the generated experiment maps, run through the adapters."""
 
     FILTERS = [
         {"avoid_stairs": False, "indoor_only": False},
@@ -592,8 +574,7 @@ class TestGreedyOnExperimentMaps(unittest.TestCase):
                     start = map_dict["meta"]["start"]
                     goal = map_dict["meta"]["goal"]
 
-                    # The straight-line heuristic (15 m per unit) never
-                    # exceeds an edge's cost on generated maps
+                    # Heuristic never exceeds an edge's cost
                     for node, edges in test_graph.items():
                         for edge in edges:
                             self.assertLessEqual(
@@ -611,8 +592,6 @@ class TestGreedyOnExperimentMaps(unittest.TestCase):
                             greedy = results["greedy"]
                             optimal = results["ucs"]
 
-                            # Same instance and filters: all agree on
-                            # whether a route exists
                             self.assertEqual(greedy["solution_found"],
                                              optimal["solution_found"])
                             self.assertEqual(results["astar"]["solution_found"],
@@ -627,14 +606,11 @@ class TestGreedyOnExperimentMaps(unittest.TestCase):
                             self.assertEqual((path[0], path[-1]), (start, goal))
                             self.assertEqual(len(path), len(set(path)))
 
-                            # Every step obeys the filters, and the reported
-                            # cost matches the graph's edge weights
                             recomputed = route_cost(test_graph, path, **options)
                             self.assertIsNotNone(recomputed)
                             self.assertAlmostEqual(greedy["solution_cost"],
                                                    recomputed, places=6)
 
-                            # Valid but never cheaper than the optimum
                             self.assertGreaterEqual(
                                 greedy["solution_cost"],
                                 optimal["solution_cost"] - 1e-9
@@ -645,12 +621,7 @@ class TestGreedyOnExperimentMaps(unittest.TestCase):
                             )
 
     def test_reachable_indoor_and_combined_routes(self):
-        """
-        The generator's fixed start/goal sit at opposite corners and are
-        never in the same indoor building, so indoor-only experiment cases
-        have no route. Pick endpoints inside one indoor building instead to
-        check that reachable indoor-only and indoor + stairs-free routes work.
-        """
+        """Endpoints inside one indoor building, so an indoor route exists."""
         from experiments.adapters import ALGORITHMS
         from graphs.map_rounds import generate_round_map
 
@@ -686,7 +657,6 @@ class TestGreedyOnExperimentMaps(unittest.TestCase):
                 component = sorted(largest_component(test_graph, options))
                 if len(component) < 10:
                     continue
-                # Farthest pair (by coordinates) inside the same building
                 start, goal = max(
                     ((a, b) for a in component for b in component if a < b),
                     key=lambda pair: heuristic(pair[0], pair[1],
@@ -703,7 +673,6 @@ class TestGreedyOnExperimentMaps(unittest.TestCase):
                     path = results["greedy"]["path"]
                     self.assertEqual((path[0], path[-1]), (start, goal))
                     self.assertGreater(len(path), 2)
-                    # Every step is indoor (and stair-free when combined)
                     recomputed = route_cost(test_graph, path, **options)
                     self.assertIsNotNone(recomputed)
                     self.assertAlmostEqual(results["greedy"]["solution_cost"],
@@ -717,7 +686,6 @@ class TestGreedyOnExperimentMaps(unittest.TestCase):
                                            places=6)
                     checked[label] += 1
 
-        # At least one reachable scenario of each kind was exercised
         self.assertGreaterEqual(checked["indoor_only"], 1)
         self.assertGreaterEqual(checked["combined"], 1)
 
