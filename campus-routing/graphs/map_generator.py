@@ -187,26 +187,27 @@ def _edge_cost(edge_type, distance, preset, rng):
     return math.ceil(cost * 10) / 10
 
 
-def generate_map(preset, n, base_seed=42):
-    spec = make_spec(preset, n, base_seed)
+def generate_map_from_spec(spec, preset=None, layout_seed=None):
     selected_preset = preset if hasattr(preset, "weight_overrides") else PRESETS[spec.preset]
     graph_seed = spec.graph_seed
-    geometry_rng = random.Random(f"{graph_seed}:geometry")
+    geometry_rng = random.Random(
+        f"{layout_seed if layout_seed is not None else graph_seed}:geometry"
+    )
     topology_rng = random.Random(f"{graph_seed}:topology")
     environment_rng = random.Random(f"{graph_seed}:environment")
     types_rng = random.Random(f"{graph_seed}:types")
     weights_rng = random.Random(f"{graph_seed}:weights")
 
-    points = _geometry(n, geometry_rng)
+    points = _geometry(spec.n, geometry_rng)
     edges = _topology(points, spec, selected_preset, topology_rng)
     indoor_nodes = _indoor_nodes(points, spec.indoor_nodes, environment_rng)
     edge_types = _assign_types(edges, spec.edge_counts, indoor_nodes, types_rng)
 
-    node_ids = [f"N{index}" for index in range(n)]
+    node_ids = [f"N{index}" for index in range(spec.n)]
     numeric_to_node = dict(enumerate(node_ids))
     coordinates = {
         numeric_to_node[index]: points[index]
-        for index in range(n)
+        for index in range(spec.n)
     }
     graph = {node: [] for node in node_ids}
     for first, second, distance in edges:
@@ -250,8 +251,8 @@ def generate_map(preset, n, base_seed=42):
             "schema_version": 1,
             "preset": spec.preset,
             "preset_id": spec.preset_id,
-            "n": n,
-            "base_seed": base_seed,
+            "n": spec.n,
+            "base_seed": spec.base_seed,
             "spec": spec.to_dict(),
             "start": start,
             "goal": goal,
@@ -260,6 +261,11 @@ def generate_map(preset, n, base_seed=42):
     }
     map_dict["meta"]["stats"] = measure_map(map_dict)
     return map_dict
+
+
+def generate_map(preset, n, base_seed=42):
+    spec = make_spec(preset, n, base_seed)
+    return generate_map_from_spec(spec)
 
 
 def generate_suite(sizes, presets=None, base_seed=42):

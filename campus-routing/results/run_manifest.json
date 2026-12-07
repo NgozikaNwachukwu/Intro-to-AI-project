@@ -13,6 +13,7 @@
         "balanced_campus"
       ],
       "repeats": 15,
+      "round_index": 1,
       "seeds": [
         42
       ],
@@ -23,7 +24,66 @@
         400,
         800,
         1600,
-        3200
+        3200,
+        6400
+      ],
+      "warmup": 1
+    },
+    {
+      "algorithms": [
+        "ucs",
+        "greedy",
+        "astar"
+      ],
+      "avoid_stairs": false,
+      "experiment": 1,
+      "indoor_only": false,
+      "presets": [
+        "balanced_campus"
+      ],
+      "repeats": 15,
+      "round_index": 2,
+      "seeds": [
+        42
+      ],
+      "sizes": [
+        50,
+        100,
+        200,
+        400,
+        800,
+        1600,
+        3200,
+        6400
+      ],
+      "warmup": 1
+    },
+    {
+      "algorithms": [
+        "ucs",
+        "greedy",
+        "astar"
+      ],
+      "avoid_stairs": false,
+      "experiment": 1,
+      "indoor_only": false,
+      "presets": [
+        "balanced_campus"
+      ],
+      "repeats": 15,
+      "round_index": 3,
+      "seeds": [
+        42
+      ],
+      "sizes": [
+        50,
+        100,
+        200,
+        400,
+        800,
+        1600,
+        3200,
+        6400
       ],
       "warmup": 1
     },
@@ -45,6 +105,7 @@
         "dense_web"
       ],
       "repeats": 15,
+      "round_index": 1,
       "seeds": [
         42
       ],
@@ -55,21 +116,90 @@
         400,
         800,
         1600,
-        3200
+        3200,
+        6400
+      ],
+      "warmup": 1
+    },
+    {
+      "algorithms": [
+        "ucs",
+        "greedy",
+        "astar"
+      ],
+      "avoid_stairs": false,
+      "experiment": 2,
+      "indoor_only": false,
+      "presets": [
+        "balanced_campus",
+        "open_quad",
+        "stair_heavy",
+        "accessibility",
+        "sparse_corridors",
+        "dense_web"
+      ],
+      "repeats": 15,
+      "round_index": 2,
+      "seeds": [
+        42
+      ],
+      "sizes": [
+        50,
+        100,
+        200,
+        400,
+        800,
+        1600,
+        3200,
+        6400
+      ],
+      "warmup": 1
+    },
+    {
+      "algorithms": [
+        "ucs",
+        "greedy",
+        "astar"
+      ],
+      "avoid_stairs": false,
+      "experiment": 2,
+      "indoor_only": false,
+      "presets": [
+        "balanced_campus",
+        "open_quad",
+        "stair_heavy",
+        "accessibility",
+        "sparse_corridors",
+        "dense_web"
+      ],
+      "repeats": 15,
+      "round_index": 3,
+      "seeds": [
+        42
+      ],
+      "sizes": [
+        50,
+        100,
+        200,
+        400,
+        800,
+        1600,
+        3200,
+        6400
       ],
       "warmup": 1
     }
   ],
   "cpu_count": 28,
-  "ended_at_utc": "2026-12-06T21:26:42.091111+00:00",
+  "ended_at_utc": "2026-12-07T04:14:59.635673+00:00",
   "errors": [],
   "failed_checks": [],
-  "git_commit": "b5169b2d92556c4f56e30aa42ba014413a329729",
+  "git_commit": "46b55b0be605621ccccced1c0e7eb164aed98f02",
   "os": "Windows-11-10.0.26300-SP0",
   "python_version": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
-  "raw_run_count": 2205,
-  "schema_version": 1,
-  "started_at_utc": "2026-12-06T21:25:52.327760+00:00",
-  "summary_case_count": 147,
+  "raw_run_count": 7560,
+  "schema_version": 2,
+  "started_at_utc": "2026-12-07T04:11:01.110374+00:00",
+  "summary_case_count": 504,
   "warnings": []
 }

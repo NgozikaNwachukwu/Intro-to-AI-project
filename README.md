@@ -18,12 +18,16 @@ From `campus-routing/`, the engine runs without installing third-party packages:
 
 ```powershell
 python -m experiments run --quick
-python -m experiments run --experiment all
+python -m experiments run --experiment all --rounds 3
+python -m experiments run --experiment all --round 4
+python -m experiments run --experiment all --next-round
 python -m experiments export
-python -m experiments status
+python -m experiments status --rounds 3
 ```
 
-The default full run uses sizes 50, 100, 200, 400, 800, 1600, and 3200; seed 42; and 15 measured repeats after one warm-up. It writes the append-only `results/raw_runs.csv`, median-based `results/summary.csv`, six rubric tables under `results/tables/`, and `results/run_manifest.json`. Re-run safely to resume, or pass `--force` to replace the selected cases. The experiment engine and `navigation/` core need no third-party packages; `requirements.txt` supplies the Streamlit/Plotly app and plotting tools.
+The default full run uses sizes 50, 100, 200, 400, 800, 1600, 3200, and 6400; seed 42; and 15 measured repeats after one warm-up. Each round has a fixed preset recipe, and n changes only the map size. The six presets share layout, start, and goal within each `(round, n)` case. It writes `results/raw_runs.csv`, `results/summary.csv`, six rubric tables under `results/tables/`, `results/aggregate.csv`, `results/round_attributes.csv`, and `results/run_manifest.json`. Re-run safely to resume, or pass `--force --round N` to replace only round N.
+
+Legacy v1 results produced with attributes re-sampled at every size are retained under `results/legacy_v1/` and must not be mixed with schema v2 rows. The experiment engine and `navigation/` core need no third-party packages; `requirements.txt` supplies the Streamlit/Plotly app and plotting tools.
 
 ## Run the app
 

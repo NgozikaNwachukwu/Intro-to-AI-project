@@ -128,6 +128,33 @@ def _resolve_preset(preset):
         raise ValueError(f"Unknown map preset: {preset!r}") from None
 
 
+def valid_type_mixes(selected):
+    selected = _resolve_preset(selected)
+    return [
+        dict(zip(TYPE_ORDER, values))
+        for values in itertools.product(*(
+            range(selected.type_pct[key][0], selected.type_pct[key][1] + 1)
+            for key in TYPE_ORDER
+        ))
+        if sum(values) == 100
+    ]
+
+
+def count_spec(n, target_avg_degree, percentages, indoor_pct):
+    n_edges = max(n - 1, round(target_avg_degree * n / 2))
+    exact_counts = {key: n_edges * percentages[key] / 100 for key in TYPE_ORDER}
+    edge_counts = {key: math.floor(value) for key, value in exact_counts.items()}
+    remainder = n_edges - sum(edge_counts.values())
+    remainder_order = sorted(
+        TYPE_ORDER,
+        key=lambda key: exact_counts[key] - edge_counts[key],
+        reverse=True,
+    )
+    for key in remainder_order[:remainder]:
+        edge_counts[key] += 1
+    return n_edges, edge_counts, round(n * indoor_pct / 100)
+
+
 def make_spec(preset, n, base_seed=42):
     if not isinstance(n, int) or isinstance(n, bool) or n < 20:
         raise ValueError("n must be an integer of at least 20")
@@ -142,33 +169,16 @@ def make_spec(preset, n, base_seed=42):
     graph_seed = int.from_bytes(hashlib.sha256(seed_material).digest()[:8], "big")
     rng = random.Random(f"{graph_seed}:spec")
 
-    valid_mix = [
-        dict(zip(TYPE_ORDER, values))
-        for values in itertools.product(*(
-            range(selected.type_pct[key][0], selected.type_pct[key][1] + 1)
-            for key in TYPE_ORDER
-        ))
-        if sum(values) == 100
-    ]
+    valid_mix = valid_type_mixes(selected)
     if not valid_mix:
         raise ValueError(f"Preset {selected.key!r} has no type mix totaling 100%")
 
     percentages = rng.choice(valid_mix)
     target_avg_degree = rng.uniform(*selected.avg_degree)
-    n_edges = max(n - 1, round(target_avg_degree * n / 2))
-    exact_counts = {key: n_edges * percentages[key] / 100 for key in TYPE_ORDER}
-    edge_counts = {key: math.floor(value) for key, value in exact_counts.items()}
-    remainder = n_edges - sum(edge_counts.values())
-    remainder_order = sorted(
-        TYPE_ORDER,
-        key=lambda key: exact_counts[key] - edge_counts[key],
-        reverse=True,
-    )
-    for key in remainder_order[:remainder]:
-        edge_counts[key] += 1
-
     indoor_pct = rng.uniform(*selected.indoor_pct)
-    indoor_nodes = round(n * indoor_pct / 100)
+    n_edges, edge_counts, indoor_nodes = count_spec(
+        n, target_avg_degree, percentages, indoor_pct,
+    )
     return MapSpec(
         preset=selected.key,
         preset_id=PRESET_IDS.get(selected.key, 0),
