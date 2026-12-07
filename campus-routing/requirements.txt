@@ -1,3 +1,5 @@
 pandas>=2.0
 matplotlib>=3.7
 tqdm>=4.65
+streamlit>=1.40
+plotly>=5.20
