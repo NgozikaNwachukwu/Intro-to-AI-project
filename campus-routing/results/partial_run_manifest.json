@@ -1,0 +1,53 @@
+{
+  "collection_status": "partial",
+  "schema_version": 2,
+  "seed": 42,
+  "rounds_requested": 5,
+  "sizes": [50, 100, 200, 400, 800, 1600, 3200, 6400],
+  "algorithms": ["ucs", "greedy", "astar"],
+  "measured_repeats_configured": 600,
+  "warmup": 1,
+  "raw_run_count": 368124,
+  "summary_case_count": 615,
+  "expected_case_groups": 840,
+  "present_case_groups": 615,
+  "missing_case_groups": 225,
+  "complete_case_groups": 612,
+  "partially_complete_case_groups": 3,
+  "raw_row_completion_percent": 73.04,
+  "case_group_completion_percent": 73.21,
+  "incomplete_cases": [
+    {
+      "experiment": 2,
+      "round": 4,
+      "algorithm": "ucs",
+      "preset": "stair_heavy",
+      "map_size_n": 800,
+      "seed": 42,
+      "repeat_count": 308,
+      "configured_repeats": 600
+    },
+    {
+      "experiment": 2,
+      "round": 4,
+      "algorithm": "greedy",
+      "preset": "stair_heavy",
+      "map_size_n": 800,
+      "seed": 42,
+      "repeat_count": 308,
+      "configured_repeats": 600
+    },
+    {
+      "experiment": 2,
+      "round": 4,
+      "algorithm": "astar",
+      "preset": "stair_heavy",
+      "map_size_n": 800,
+      "seed": 42,
+      "repeat_count": 308,
+      "configured_repeats": 600
+    }
+  ],
+  "missing_data_note": "No missing values were inserted. summary.csv repeats, medians, minima, maxima, and aggregates are calculated only from rows that exist in raw_runs.csv.",
+  "raw_run_last_write_utc": "2026-12-07T14:37:50"
+}
