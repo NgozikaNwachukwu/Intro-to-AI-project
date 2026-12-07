@@ -163,7 +163,7 @@ def build_parser():
     run_parser.add_argument("--out", default="results")
     run_parser.add_argument("--force", action="store_true")
     run_parser.add_argument("--quick", action="store_true")
-    run_parser.add_argument("--rounds", type=int, default=1)
+    run_parser.add_argument("--rounds", type=int, default=3)
     run_parser.add_argument("--round", dest="round", type=int)
     run_parser.add_argument("--next-round", action="store_true")
     run_parser.set_defaults(handler=_run)
@@ -174,7 +174,7 @@ def build_parser():
 
     status_parser = commands.add_parser("status", help="report completed and missing default cases")
     status_parser.add_argument("--out", default="results")
-    status_parser.add_argument("--rounds", type=int, default=1)
+    status_parser.add_argument("--rounds", type=int, default=3)
     status_parser.set_defaults(handler=lambda args: _status(args.out, getattr(args, "rounds", 1)))
     return parser
 
