@@ -48,8 +48,8 @@ class TestExperimentEngine(unittest.TestCase):
         configs = build_configs(experiment="all")
         self.assertEqual([config.experiment for config in configs], [1, 2])
         self.assertEqual(configs[0].sizes[-1], 6400)
-        self.assertEqual(configs[0].repeats, 225)
-        self.assertEqual(configs[1].repeats, 225)
+        self.assertEqual(configs[0].repeats, 600)
+        self.assertEqual(configs[1].repeats, 600)
         self.assertEqual(configs[0].presets, ("balanced_campus",))
         self.assertEqual(len(configs[1].presets), 6)
 
