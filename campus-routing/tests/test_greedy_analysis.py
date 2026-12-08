@@ -37,7 +37,6 @@ class TestGreedyAnalysis(unittest.TestCase):
         [record] = compare(cases)
         self.assertAlmostEqual(record["greedy_cost_gap_pct"], 20.0)
         self.assertTrue(record["greedy_non_optimal"])
-        # Median of 1, 3 and 2 ms
         self.assertAlmostEqual(record["greedy_time_ms"], 2.0)
         self.assertAlmostEqual(record["ucs_memory_kb"], 4.0)
         totals = overall([record])
